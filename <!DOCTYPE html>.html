@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cookie Consent Demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f4f0;
+      --surface: #eceae4;
+      --border: #dbd8d0;
+      --text: #1a1814;
+      --muted: #9e9b93;
+      --popup-bg: #111010;
+      --popup-text: #f0ede6;
+      --accent: #ffffff;
+      --btn-bg: #f0ede6;
+      --btn-text: #111010;
+      --radius: 16px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── PAGE SKELETON ── */
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 40px;
+      border-bottom: 1px solid var(--border);
+    }
+    .logo-box {
+      width: 40px; height: 40px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .logo-text { font-family: 'DM Serif Display', serif; font-size: 18px; color: var(--text); }
+    .nav-links { margin-left: auto; display: flex; gap: 32px; }
+    .nav-links span { color: var(--muted); font-size: 14px; font-weight: 500; cursor: pointer; }
+
+    main { padding: 32px 40px; display: flex; flex-direction: column; gap: 28px; }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      height: 180px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        -45deg, transparent, transparent 20px,
+        rgba(0,0,0,0.025) 20px, rgba(0,0,0,0.025) 21px
+      );
+    }
+
+    .sub-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      height: 44px;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .text-block { display: flex; flex-direction: column; gap: 10px; }
+    .text-line {
+      height: 14px;
+      background: var(--border);
+      border-radius: 4px;
+      opacity: 0.7;
+    }
+    .text-line:nth-child(1) { width: 90%; }
+    .text-line:nth-child(2) { width: 100%; }
+    .text-line:nth-child(3) { width: 75%; }
+    .text-line:nth-child(4) { width: 85%; }
+
+    .card-row { display: flex; gap: 20px; }
+    .card {
+      width: 160px; height: 140px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    /* ── COOKIE POPUP ── */
+    #cookie-popup {
+      position: fixed;
+      bottom: 36px;
+      right: 36px;
+      width: 340px;
+      background: var(--popup-bg);
+      border-radius: 20px;
+      padding: 28px 28px 24px;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.06),
+        0 24px 60px rgba(0,0,0,0.45),
+        0 8px 20px rgba(0,0,0,0.3);
+      z-index: 1000;
+      transform: translateY(0) scale(1);
+      opacity: 1;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  opacity 0.3s ease;
+    }
+
+    #cookie-popup.hidden {
+      transform: translateY(20px) scale(0.92);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #cookie-popup.slide-in {
+      animation: slideIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateY(30px) scale(0.9); opacity: 0; }
+      to   { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .popup-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: rgba(255,255,255,0.08);
+      border-radius: 50%;
+      color: rgba(255,255,255,0.5);
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, color 0.2s;
+    }
+    .popup-close:hover { background: rgba(255,255,255,0.15); color: #fff; }
+
+    .cookie-icon {
+      width: 52px;
+      height: 52px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      font-size: 26px;
+    }
+
+    .popup-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 22px;
+      line-height: 1.35;
+      color: var(--popup-text);
+      margin-bottom: 8px;
+    }
+
+    .popup-desc {
+      font-size: 13px;
+      line-height: 1.6;
+      color: rgba(240,237,230,0.55);
+      margin-bottom: 22px;
+    }
+    .popup-desc a {
+      color: rgba(240,237,230,0.75);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+
+    .popup-actions { display: flex; flex-direction: column; gap: 10px; }
+
+    #accept-btn {
+      width: 100%;
+      padding: 14px 20px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border: none;
+      border-radius: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      letter-spacing: -0.01em;
+    }
+    #accept-btn:hover { background: #fff; transform: translateY(-1px); }
+    #accept-btn:active { transform: translateY(0); }
+
+    #decline-btn {
+      width: 100%;
+      padding: 10px 20px;
+      background: transparent;
+      color: rgba(240,237,230,0.4);
+      border: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    #decline-btn:hover { color: rgba(240,237,230,0.7); }
+
+    /* ── CONSENT BANNER (shown after accept) ── */
+    #consent-banner {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1d5c3a;
+      color: #c6f0d8;
+      padding: 12px 22px;
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s;
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #consent-banner.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* ── RESET BUTTON (dev helper) ── */
+    #reset-btn {
+      position: fixed;
+      top: 20px;
+      right: 40px;
+      padding: 8px 16px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    #reset-btn:hover { border-color: var(--text); color: var(--text); }
+  </style>
+</head>
+<body>
+
+  <!-- PAGE SKELETON -->
+  <nav>
+    <div class="logo-box"></div>
+    <span class="logo-text">Brandname</span>
+    <div class="nav-links">
+      <span>About</span>
+      <span>Work</span>
+      <span>Contact</span>
+    </div>
+  </nav>
+
+  <main>
+    <div class="hero"></div>
+    <div class="sub-bar"></div>
+    <div class="content-grid">
+      <div class="text-block">
+        <div class="text-line"></div>
+        <div class="text-line"></div>
+        <div class="text-line"></div>
+        <div class="text-line"></div>
+      </div>
+      <div class="text-block">
+        <div class="text-line"></div>
+        <div class="text-line"></div>
+        <div class="text-line"></div>
+        <div class="text-line"></div>
+      </div>
+    </div>
+    <div class="card-row">
+      <div class="card"></div>
+      <div class="card"></div>
+    </div>
+  </main>
+
+  <!-- COOKIE CONSENT POPUP -->
+  <div id="cookie-popup" class="hidden" role="dialog" aria-modal="true" aria-labelledby="popup-title-text">
+    <button class="popup-close" id="decline-close" aria-label="Close">✕</button>
+
+    <div class="cookie-icon" aria-hidden="true">🍪</div>
+
+    <h2 class="popup-title" id="popup-title-text">We use cookies to improve your experience.</h2>
+    <p class="popup-desc">
+      By continuing to browse, you agree to our use of cookies.
+      Learn more in our <a>Privacy Policy</a>.
+    </p>
+
+    <div class="popup-actions">
+      <button id="accept-btn">I like Cookies 🍪</button>
+      <button id="decline-btn">No thanks</button>
+    </div>
+  </div>
+
+  <!-- SUCCESS TOAST -->
+  <div id="consent-banner" role="status" aria-live="polite">
+    ✓ Preferences saved — thanks!
+  </div>
+
+  <!-- DEV RESET -->
+  <button id="reset-btn" title="Clear consent and reload popup">↺ Reset consent</button>
+
+  <script>
+    const STORAGE_KEY = 'cookie_consent_v1';
+    const popup       = document.getElementById('cookie-popup');
+    const banner      = document.getElementById('consent-banner');
+    const acceptBtn   = document.getElementById('accept-btn');
+    const declineBtn  = document.getElementById('decline-btn');
+    const closeBtn    = document.getElementById('decline-close');
+    const resetBtn    = document.getElementById('reset-btn');
+
+    /* ── helpers ── */
+    function showPopup() {
+      popup.classList.remove('hidden');
+      popup.classList.add('slide-in');
+    }
+
+    function hidePopup() {
+      popup.classList.add('hidden');
+    }
+
+    function showBanner() {
+      banner.classList.add('show');
+      setTimeout(() => banner.classList.remove('show'), 3000);
+    }
+
+    function saveConsent(value) {           // 'accepted' | 'declined'
+      localStorage.setItem(STORAGE_KEY, value);
+      document.cookie = `${STORAGE_KEY}=${value}; max-age=${60 * 60 * 24 * 365}; path=/; SameSite=Lax`;
+    }
+
+    function getConsent() {
+      return localStorage.getItem(STORAGE_KEY);
+    }
+
+    /* ── init ── */
+    window.addEventListener('DOMContentLoaded', () => {
+      if (!getConsent()) {
+        // Small delay so the user sees the page first
+        setTimeout(showPopup, 800);
+      }
+    });
+
+    /* ── accept ── */
+    acceptBtn.addEventListener('click', () => {
+      saveConsent('accepted');
+      hidePopup();
+      showBanner();
+    });
+
+    /* ── decline / close ── */
+    [declineBtn, closeBtn].forEach(btn => {
+      btn.addEventListener('click', () => {
+        saveConsent('declined');
+        hidePopup();
+      });
+    });
+
+    /* ── keyboard dismiss ── */
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !popup.classList.contains('hidden')) {
+        saveConsent('declined');
+        hidePopup();
+      }
+    });
+
+    /* ── dev reset ── */
+    resetBtn.addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      document.cookie = `${STORAGE_KEY}=; max-age=0; path=/`;
+      popup.classList.remove('slide-in');
+      void popup.offsetWidth;             // force reflow so animation re-fires
+      showPopup();
+    });
+  </script>
+</body>
+</html>
